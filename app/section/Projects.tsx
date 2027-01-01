@@ -55,6 +55,7 @@ const PROJECTS_DATA: ProjectItem[] = [
     ],
     image: codelens,
     liveLink: "https://code-lens-zeta.vercel.app/",
+    githubLink: "https://github.com/priyansusingh/CodeLens",
     techStack: [
       "Next.js 16",
       "TypeScript",
