@@ -3,347 +3,489 @@
 import React, { useState } from "react";
 import Image, { StaticImageData } from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  ExternalLink, 
-  Github, 
-  Sparkles, 
-  Code, 
-  Layers, 
-  CheckCircle2, 
-  ArrowUpRight 
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Github,
+  X,
 } from "lucide-react";
-import { 
-  SiTypescript, 
-  SiJavascript, 
-  SiReact, 
-  SiPostgresql, 
-  SiTailwindcss, 
-  SiNextdotjs, 
-  SiDrizzle, 
-  SiClerk, 
-  SiStripe,
-  SiMongodb,
-  SiNodedotjs,
-  SiExpress
-} from "react-icons/si";
+import SpotlightCard from "../components/SpotlightCard";
 
+import codelens from "../../public/codelens.png";
+import uddeshya from "../../public/uddeshya.png";
 import postgenix from "../../public/postgenix.png";
 import writely from "../../public/writely.png";
-import portfolio from "../../public/portfolio.png";
-import payment from "../../public/payment.png";
+
+type ProjectFilter = "all" | "ai" | "fullstack";
 
 interface ProjectItem {
   id: string;
+  index: string;
   title: string;
   tagline: string;
-  category: "all" | "ai" | "fullstack" | "fintech";
+  category: Exclude<ProjectFilter, "all">;
   categoryLabel: string;
-  badge?: string;
+  year: string;
+  status: string;
   description: string;
   highlights: string[];
   image: StaticImageData;
-  liveLink: string;
-  githubLink: string;
-  techStack: { name: string; icon: React.ReactNode }[];
+  liveLink?: string;
+  githubLink?: string;
+  techStack: string[];
 }
 
 const PROJECTS_DATA: ProjectItem[] = [
   {
+    id: "codelens",
+    index: "01",
+    title: "CodeLens",
+    tagline: "AI-Powered Code Review SaaS",
+    category: "ai",
+    categoryLabel: "AI SaaS",
+    year: "2026",
+    status: "Live",
+    description:
+      "Full-stack AI code review SaaS built with Next.js 16, Monaco Editor, and the Google Gemini API. Developers paste code across 9 languages to get structured, severity-ranked reviews with strict Zod validation, atomic credit accounting, and Razorpay subscriptions.",
+    highlights: [
+      "Monaco Editor workspace for 9 languages with 7-section Gemini feedback & 0–100 quality scoring",
+      "Prompt-injection hardened pipeline with line-numbered boundary tags and Zod v4 validation",
+      "Atomic reserve-then-refund credits with automatic refunds on Gemini timeouts or quota errors",
+      "Auth.js v5 (scrypt + Google OAuth), Razorpay HMAC-verified payments & idempotent webhooks",
+    ],
+    image: codelens,
+    liveLink: "https://code-lens-zeta.vercel.app/",
+    techStack: [
+      "Next.js 16",
+      "TypeScript",
+      "Tailwind CSS",
+      "PostgreSQL",
+      "Prisma",
+      "Auth.js",
+      "Monaco Editor",
+      "Gemini API",
+      "Zod",
+      "Razorpay",
+    ],
+  },
+  {
+    id: "uddeshya-ai",
+    index: "02",
+    title: "Uddeshya AI",
+    tagline: "Competitive Exam Guidance & AI Mentor",
+    category: "ai",
+    categoryLabel: "EdTech / AI",
+    year: "2026",
+    status: "Live",
+    description:
+      "Full-stack competitive exam guidance platform for students in India covering 14 major exams (JEE, NEET, UPSC, SSC, RRB, GATE, CAT & more). Combines a hybrid eligibility and fit-scoring engine, dynamic study roadmaps, curated free resources, and a streaming Gemini AI mentor.",
+    highlights: [
+      "Hybrid recommendation engine with eligibility filtering, Fit Score & Primary / Backup / Stretch strategy",
+      "14 pre-seeded Indian exams with search, filters, 3-exam side-by-side comparison & syllabus tracker",
+      "Dynamic phase-wise roadmap calculator that rescales daily study routines to any timeline",
+      "Streaming exam-aware Gemini AI mentor with guest-first localStorage & optional PostgreSQL accounts",
+    ],
+    image: uddeshya,
+    liveLink: "https://uddeshya-ai.vercel.app/",
+    techStack: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "PostgreSQL",
+      "Prisma",
+      "Gemini API",
+      "Recharts",
+      "Radix UI",
+      "Zod",
+    ],
+  },
+  {
     id: "postgenix",
+    index: "03",
     title: "PostgeniX AI",
     tagline: "AI-Powered Social Media Content Generator",
     category: "ai",
-    categoryLabel: "AI SaaS Platform",
-    badge: "Featured AI SaaS",
+    categoryLabel: "AI SaaS",
+    year: "2024",
+    status: "Live",
     description:
-      "An AI powered social media content generator app designed to streamline content workflows with intelligent generation, scheduling assistance, and modern SaaS architecture.",
+      "An AI-powered social media content generator built with Next.js and Google's Generative AI — featuring live content previews, points-based gamification, authentication, and subscription billing.",
     highlights: [
-      "AI-driven content generation engine",
-      "Clerk authentication & secure user sessions",
-      "Stripe payment integration & subscriptions",
-      "PostgreSQL with type-safe Drizzle ORM",
+      "Automated content generation using Google's Generative AI",
+      "Clerk authentication with protected dashboard workflows",
+      "Stripe subscriptions and points-based rewards system",
+      "Type-safe PostgreSQL schema managed with Drizzle ORM",
     ],
     image: postgenix,
     liveLink: "https://postgenix-ai.vercel.app/",
     githubLink: "https://github.com/priyansusingh/postgenix-ai",
     techStack: [
-      { name: "TypeScript", icon: <SiTypescript className="w-3.5 h-3.5 text-[#3178C6]" /> },
-      { name: "Next.js", icon: <SiNextdotjs className="w-3.5 h-3.5 text-white" /> },
-      { name: "Tailwind CSS", icon: <SiTailwindcss className="w-3.5 h-3.5 text-[#06B6D4]" /> },
-      { name: "PostgreSQL", icon: <SiPostgresql className="w-3.5 h-3.5 text-[#4169E1]" /> },
-      { name: "Drizzle ORM", icon: <SiDrizzle className="w-3.5 h-3.5 text-[#C5F74F]" /> },
-      { name: "Clerk Auth", icon: <SiClerk className="w-3.5 h-3.5 text-[#6C47FF]" /> },
-      { name: "Stripe", icon: <SiStripe className="w-3.5 h-3.5 text-[#635BFF]" /> },
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "PostgreSQL",
+      "Drizzle ORM",
+      "Clerk",
+      "Stripe",
     ],
   },
   {
     id: "writely",
+    index: "04",
     title: "Writely",
-    tagline: "Modern Full-Stack Blogging Platform",
+    tagline: "Full-Stack Publishing & Blogging Platform",
     category: "fullstack",
-    categoryLabel: "Full-Stack Web App",
-    badge: "Publishing Platform",
+    categoryLabel: "Full-Stack",
+    year: "2024",
+    status: "Live",
     description:
-      "A blogging platform for users to create and read blogs with a rich text experience, dynamic author feeds, responsive styling, and robust data persistence.",
+      "A clean blogging platform where writers create, publish, and discover articles with JWT-secured authentication, strict Zod validation, and a relational PostgreSQL backend.",
     highlights: [
-      "Clean content authoring and publishing system",
-      "Relational data model powered by PostgreSQL",
-      "Fluid, responsive UI built with React & Tailwind",
-      "Fast client-side routing & optimized performance",
+      "End-to-end article authoring and reading experience",
+      "Relational persistence with PostgreSQL and Prisma ORM",
+      "JWT authentication and Zod schema validation",
+      "Responsive React & Tailwind UI with Axios API layer",
     ],
     image: writely,
     liveLink: "https://writely-one.vercel.app/",
     githubLink: "https://github.com/priyansusingh/Writely",
-    techStack: [
-      { name: "TypeScript", icon: <SiTypescript className="w-3.5 h-3.5 text-[#3178C6]" /> },
-      { name: "React.js", icon: <SiReact className="w-3.5 h-3.5 text-[#61DAFB]" /> },
-      { name: "Tailwind CSS", icon: <SiTailwindcss className="w-3.5 h-3.5 text-[#06B6D4]" /> },
-      { name: "PostgreSQL", icon: <SiPostgresql className="w-3.5 h-3.5 text-[#4169E1]" /> },
-    ],
-  },
-  {
-    id: "payment",
-    title: "Payment Application",
-    tagline: "Secure Payment Management & Processing",
-    category: "fintech",
-    categoryLabel: "Fintech Application",
-    badge: "Financial Engine",
-    description:
-      "An app designed for efficient payment management and processing, handling transactional workflows with transactional speed, security, and responsive dashboard control.",
-    highlights: [
-      "Secure user account balances & transfer logic",
-      "RESTful API services built with Node.js & Express",
-      "MongoDB database for flexible financial documents",
-      "Real-time feedback and state management",
-    ],
-    image: payment,
-    liveLink: "https://payments-app-iota.vercel.app/",
-    githubLink: "https://github.com/priyansusingh/payments-application",
-    techStack: [
-      { name: "JavaScript", icon: <SiJavascript className="w-3.5 h-3.5 text-[#F7DF1E]" /> },
-      { name: "React.js", icon: <SiReact className="w-3.5 h-3.5 text-[#61DAFB]" /> },
-      { name: "Node.js", icon: <SiNodedotjs className="w-3.5 h-3.5 text-[#5FA04E]" /> },
-      { name: "Express.js", icon: <SiExpress className="w-3.5 h-3.5 text-slate-200" /> },
-      { name: "MongoDB", icon: <SiMongodb className="w-3.5 h-3.5 text-[#47A248]" /> },
-    ],
-  },
-  {
-    id: "portfolio",
-    title: "Portfolio Website",
-    tagline: "Interactive Modern Developer Showcase",
-    category: "fullstack",
-    categoryLabel: "Interactive Showcase",
-    badge: "Current Site",
-    description:
-      "An app designed to showcase my skills and work, engineered with Next.js, Framer Motion animations, dark luxury aesthetics, and responsive bento architecture.",
-    highlights: [
-      "Next.js App Router with server-first architecture",
-      "Framer Motion spring physics & interactive canvas",
-      "Bento grid layouts with glassmorphic depth",
-      "Optimized offline build & accessible semantic HTML",
-    ],
-    image: portfolio,
-    liveLink: "https://priyansu-dev.vercel.app/",
-    githubLink: "https://github.com/priyansusingh/priyansu-dev-portfolio",
-    techStack: [
-      { name: "TypeScript", icon: <SiTypescript className="w-3.5 h-3.5 text-[#3178C6]" /> },
-      { name: "Next.js", icon: <SiNextdotjs className="w-3.5 h-3.5 text-white" /> },
-      { name: "React.js", icon: <SiReact className="w-3.5 h-3.5 text-[#61DAFB]" /> },
-      { name: "Tailwind CSS", icon: <SiTailwindcss className="w-3.5 h-3.5 text-[#06B6D4]" /> },
-    ],
+    techStack: ["React", "TypeScript", "Tailwind CSS", "PostgreSQL", "Prisma", "Zod"],
   },
 ];
 
-type ProjectFilter = "all" | "ai" | "fullstack" | "fintech";
+const FILTERS: { id: ProjectFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "ai", label: "AI & Tools" },
+  { id: "fullstack", label: "Full-Stack" },
+];
 
 export default function ProjectSection() {
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>("all");
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const filteredProjects = PROJECTS_DATA.filter(
     (p) => activeFilter === "all" || p.category === activeFilter
   );
 
   return (
-    <section id="projects" className="py-24 px-4 relative z-10">
-      <div className="max-w-6xl mx-auto space-y-12">
-        
+    <section
+      id="projects"
+      className="py-24 px-4 border-t border-white/[0.06] relative"
+    >
+      <div className="max-w-5xl mx-auto space-y-12">
         {/* Section Header */}
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-xs font-mono text-purple-300 uppercase tracking-widest">
-            <Layers className="w-3.5 h-3.5" />
-            <span>Curated Work</span>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-zinc-500">
+              01 / Selected Work
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-zinc-100">
+              Projects
+            </h2>
+            <p className="text-sm sm:text-[15px] text-zinc-400 max-w-lg">
+              A focused selection of AI tools and full-stack web applications I&apos;ve designed and shipped.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            Featured <span className="shimmer-text">Projects</span>
-          </h2>
-          <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
-            A showcase of full-stack web applications, AI platforms, and fintech solutions built with modern production stacks.
-          </p>
+
+          {/* Minimal Filter Pills */}
+          <div className="inline-flex items-center p-1 rounded-full bg-white/[0.03] border border-white/[0.08] self-start md:self-auto">
+            {FILTERS.map((tab) => {
+              const isActive = activeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveFilter(tab.id)}
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    isActive
+                      ? "text-zinc-950"
+                      : "text-zinc-400 hover:text-zinc-100"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="projFilterPill"
+                      className="absolute inset-0 rounded-full bg-zinc-100"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 max-w-md mx-auto glass-panel rounded-2xl border border-white/10">
-          {[
-            { id: "all", label: "All Projects" },
-            { id: "ai", label: "AI & SaaS" },
-            { id: "fullstack", label: "Full-Stack" },
-            { id: "fintech", label: "Fintech" },
-          ].map((tab) => {
-            const isActive = activeFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveFilter(tab.id as ProjectFilter)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all relative ${
-                  isActive
-                    ? "text-white shadow-lg"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeProjFilter"
-                    className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 rounded-xl -z-10 shadow-lg shadow-indigo-600/30"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
-                )}
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Projects 2x2 Bento Grid */}
-        <motion.div layout className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <AnimatePresence>
-            {filteredProjects.map((project, index) => (
+        {/* Projects Bento Grid */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, idx) => (
               <motion.article
                 key={project.id}
                 layout
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
-                className="glass-panel rounded-3xl border border-white/10 overflow-hidden flex flex-col justify-between hover:border-indigo-500/40 hover:shadow-2xl hover:shadow-indigo-950/40 transition-all duration-300 group"
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{
+                  duration: 0.35,
+                  delay: idx * 0.05,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="flex"
               >
-                {/* Top Section: Mockup Browser Frame */}
-                <div className="p-4 sm:p-5 pb-0">
-                  <div className="rounded-2xl overflow-hidden bg-slate-950 border border-white/10 shadow-xl group-hover:border-cyan-500/30 transition-colors">
-                    
-                    {/* Browser Chrome Header */}
-                    <div className="px-4 py-2.5 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                        <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                        <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                      </div>
-                      
-                      {/* URL Pill */}
-                      <div className="px-3 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] font-mono text-slate-400 max-w-[200px] truncate flex items-center gap-1">
-                        <span className="text-emerald-400">&bull;</span>
-                        <span>{project.liveLink.replace("https://", "")}</span>
-                      </div>
-
-                      <div className="w-6" />
-                    </div>
-
-                    {/* Screenshot Preview with Smooth Zoom */}
-                    <div className="relative w-full h-52 sm:h-64 bg-slate-900 overflow-hidden">
+                <SpotlightCard className="w-full flex flex-col group">
+                  <div className="flex flex-col h-full">
+                    {/* Preview Frame */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.07] bg-zinc-950 text-left focus:outline-none"
+                      aria-label={`View details for ${project.title}`}
+                    >
                       <Image
                         src={project.image}
-                        alt={project.title}
+                        alt={`${project.title} preview`}
                         fill
-                        className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
-                    </div>
-                  </div>
-                </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b]/50 via-transparent to-transparent pointer-events-none" />
+                    </button>
 
-                {/* Bottom Section: Info, Highlights, Tech Stack & Buttons */}
-                <div className="p-6 sm:p-7 flex flex-col flex-1 justify-between space-y-5">
-                  <div className="space-y-3">
-                    {/* Category & Badge */}
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-medium text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-0.5 rounded-full">
-                        {project.categoryLabel}
-                      </span>
-                      {project.badge && (
-                        <span className="text-[11px] font-mono text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-full">
-                          {project.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Title & Tagline */}
-                    <div>
-                      <h3 className="text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors">
-                        {project.title}
-                      </h3>
-                      <p className="text-xs font-mono text-slate-400 mt-0.5">{project.tagline}</p>
-                    </div>
-
-                    {/* Description */}
-                    <p className="text-sm text-slate-300 leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    {/* Key Highlights */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                      {project.highlights.map((h, i) => (
-                        <div key={i} className="flex items-center gap-1.5 text-xs text-slate-400">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
-                          <span className="truncate">{h}</span>
+                    {/* Body */}
+                    <div className="p-6 flex flex-col flex-1 justify-between gap-5">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
+                          <span className="inline-flex items-center gap-2">
+                            <span>{project.index}</span>
+                            <span className="text-zinc-700">·</span>
+                            <span>{project.categoryLabel}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                project.status === "Live"
+                                  ? "bg-emerald-400"
+                                  : "bg-zinc-400"
+                              }`}
+                            />
+                            <span>{project.year}</span>
+                          </span>
                         </div>
-                      ))}
+
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProject(project)}
+                            className="text-left focus:outline-none group/title"
+                          >
+                            <h3 className="text-xl font-semibold tracking-[-0.02em] text-zinc-100 group-hover/title:text-white inline-flex items-center gap-1.5">
+                              <span>{project.title}</span>
+                              <ArrowUpRight className="w-4 h-4 text-zinc-500 transition-transform duration-200 group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 group-hover/title:text-zinc-200" />
+                            </h3>
+                          </button>
+                          <p className="text-xs font-mono text-zinc-500 mt-0.5">
+                            {project.tagline}
+                          </p>
+                        </div>
+
+                        <p className="text-sm text-zinc-400 leading-relaxed line-clamp-3">
+                          {project.description}
+                        </p>
+                      </div>
+
+                      {/* Stack + Links Footer */}
+                      <div className="space-y-4 pt-4 border-t border-white/[0.06]">
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.techStack.slice(0, 5).map((tech) => (
+                            <span
+                              key={tech}
+                              className="px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.07] text-[11px] font-mono text-zinc-400"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                          {project.techStack.length > 5 && (
+                            <span className="px-2 py-0.5 rounded-md text-[11px] font-mono text-zinc-500">
+                              +{project.techStack.length - 5}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            {project.liveLink ? (
+                              <a
+                                href={project.liveLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-medium transition-colors"
+                              >
+                                <span>Live</span>
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                              </a>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-400 text-xs font-mono">
+                                Demo &amp; repo soon
+                              </span>
+                            )}
+
+                            {project.githubLink && (
+                              <a
+                                href={project.githubLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-zinc-200 text-xs font-medium transition-colors"
+                              >
+                                <Github className="w-3.5 h-3.5" />
+                                <span>Code</span>
+                              </a>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProject(project)}
+                            className="text-xs font-mono text-zinc-500 hover:text-zinc-200 transition-colors"
+                          >
+                            Details →
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="space-y-4 pt-4 border-t border-white/10">
-                    {/* Tech Stack Pills */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.techStack.map((tech, i) => (
-                        <span
-                          key={i}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-[11px] font-mono text-slate-300"
-                        >
-                          {tech.icon}
-                          <span>{tech.name}</span>
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Action CTA Buttons */}
-                    <div className="flex items-center gap-3 pt-1">
-                      <a
-                        href={project.liveLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/20 hover:shadow-cyan-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
-                      >
-                        <span>Live Demo</span>
-                        <ArrowUpRight className="w-4 h-4" />
-                      </a>
-
-                      <a
-                        href={project.githubLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="py-2.5 px-4 rounded-xl glass-panel hover:bg-white/10 text-slate-300 hover:text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 border border-white/15 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                        title="View GitHub Repository"
-                      >
-                        <Github className="w-4 h-4" />
-                        <span className="hidden sm:inline">Source Code</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
+                </SpotlightCard>
               </motion.article>
             ))}
           </AnimatePresence>
         </motion.div>
-
       </div>
+
+      {/* Minimal Case Study Modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+            onClick={() => setSelectedProject(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedProject.title} details`}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl bg-[#111113] border border-white/[0.12] shadow-2xl"
+            >
+              {/* Modal Preview Header */}
+              <div className="relative aspect-[16/9] w-full bg-zinc-950 border-b border-white/[0.08] overflow-hidden">
+                <Image
+                  src={selectedProject.image}
+                  alt={selectedProject.title}
+                  fill
+                  className="object-cover object-top"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 hover:bg-black border border-white/[0.15] text-zinc-200 flex items-center justify-center backdrop-blur-md transition-colors"
+                  aria-label="Close modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-6 sm:p-7 space-y-6">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
+                    <span>{selectedProject.index}</span>
+                    <span>·</span>
+                    <span>{selectedProject.categoryLabel}</span>
+                    <span>·</span>
+                    <span>{selectedProject.year}</span>
+                  </div>
+                  <h3 className="text-2xl font-semibold tracking-[-0.02em] text-white">
+                    {selectedProject.title}
+                  </h3>
+                  <p className="text-sm text-zinc-400">{selectedProject.tagline}</p>
+                </div>
+
+                <p className="text-sm text-zinc-300 leading-relaxed">
+                  {selectedProject.description}
+                </p>
+
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-mono uppercase tracking-widest text-zinc-500">
+                    Highlights
+                  </h4>
+                  <ul className="space-y-2">
+                    {selectedProject.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-sm text-zinc-300"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-zinc-500 mt-0.5 flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-mono uppercase tracking-widest text-zinc-500">
+                    Tech Stack
+                  </h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedProject.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-zinc-300"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.08]">
+                  {selectedProject.liveLink ? (
+                    <a
+                      href={selectedProject.liveLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 text-sm font-medium transition-colors"
+                    >
+                      <span>Visit Live App</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <span className="text-xs font-mono text-zinc-500">
+                      Live demo and GitHub repository links coming soon.
+                    </span>
+                  )}
+
+                  {selectedProject.githubLink && (
+                    <a
+                      href={selectedProject.githubLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-zinc-200 text-sm font-medium transition-colors"
+                    >
+                      <Github className="w-4 h-4" />
+                      <span>Source Code</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

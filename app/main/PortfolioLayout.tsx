@@ -1,29 +1,44 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PortfolioBackground from "../components/PortfolioBackground";
+import ScrollProgress from "../components/ScrollProgress";
+import CommandPalette from "../components/CommandPalette";
 import Navbar from "../section/Navbar";
 import HeroSection from "../section/Hero";
+import ProjectSection from "../section/Projects";
 import AboutSection from "../section/About";
 import SkillsSection from "../section/Skills";
-import ProjectSection from "../section/Projects";
 import ContactSection from "../section/Contact";
 import FooterSection from "../section/Footer";
 
 export function PortfolioLayout() {
-  return (
-    <div className="relative min-h-screen selection:bg-indigo-500/30 selection:text-indigo-200">
-      {/* Dynamic ambient cosmos background */}
-      <PortfolioBackground />
+  const [commandOpen, setCommandOpen] = useState(false);
 
-      {/* Main Content Layer */}
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  return (
+    <div className="relative min-h-screen">
+      <PortfolioBackground />
+      <ScrollProgress />
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
+
       <div className="relative z-10">
-        <Navbar />
+        <Navbar onOpenCommand={() => setCommandOpen(true)} />
         <main>
           <HeroSection />
+          <ProjectSection />
           <AboutSection />
           <SkillsSection />
-          <ProjectSection />
           <ContactSection />
         </main>
         <FooterSection />

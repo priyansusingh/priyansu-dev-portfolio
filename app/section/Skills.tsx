@@ -2,360 +2,180 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Wrench, 
-  Sparkles, 
-  Cpu, 
-  Terminal, 
-  Layers, 
-  Database, 
-  Container, 
-  CheckCircle,
-  Plus
-} from "lucide-react";
-import { 
-  FaReact, 
-  FaNodeJs, 
-  FaHtml5, 
-  FaCss3Alt, 
-  FaDocker, 
-  FaGithub, 
+import {
+  FaReact,
+  FaNodeJs,
+  FaHtml5,
+  FaCss3Alt,
+  FaDocker,
+  FaGithub,
   FaJava,
-  FaDatabase
 } from "react-icons/fa";
-import { 
-  SiJavascript, 
-  SiTypescript, 
-  SiTailwindcss, 
-  SiPostgresql, 
-  SiPrisma, 
-  SiNextdotjs, 
-  SiExpress, 
-  SiLinux, 
+import {
+  SiJavascript,
+  SiTypescript,
+  SiTailwindcss,
+  SiPostgresql,
+  SiPrisma,
+  SiDrizzle,
+  SiNextdotjs,
+  SiExpress,
+  SiLinux,
   SiGit,
   SiMongodb,
-  SiCplusplus
+  SiCplusplus,
+  SiPostman,
+  SiVercel,
 } from "react-icons/si";
+import SpotlightCard from "../components/SpotlightCard";
+
+type SkillCategory = "all" | "frontend" | "backend" | "data" | "devops" | "languages";
 
 interface SkillItem {
   name: string;
-  category: "frontend" | "backend" | "database" | "devops" | "languages";
-  categoryLabel: string;
+  category: Exclude<SkillCategory, "all">;
+  role: string;
   icon: React.ReactNode;
-  level: string;
-  brandColor: string;
-  glowColor: string;
 }
 
-const ALL_SKILLS: SkillItem[] = [
-  {
-    name: "TypeScript",
-    category: "languages",
-    categoryLabel: "Language",
-    icon: <SiTypescript className="w-8 h-8 text-[#3178C6]" />,
-    level: "Advanced",
-    brandColor: "border-[#3178C6]/40 hover:border-[#3178C6]",
-    glowColor: "rgba(49, 120, 198, 0.25)",
-  },
-  {
-    name: "JavaScript",
-    category: "languages",
-    categoryLabel: "Language",
-    icon: <SiJavascript className="w-8 h-8 text-[#F7DF1E]" />,
-    level: "Proficient",
-    brandColor: "border-[#F7DF1E]/40 hover:border-[#F7DF1E]",
-    glowColor: "rgba(247, 223, 30, 0.2)",
-  },
-  {
-    name: "Next.js",
-    category: "frontend",
-    categoryLabel: "Full-Stack React",
-    icon: <SiNextdotjs className="w-8 h-8 text-white" />,
-    level: "Advanced",
-    brandColor: "border-white/30 hover:border-white",
-    glowColor: "rgba(255, 255, 255, 0.25)",
-  },
-  {
-    name: "React.js",
-    category: "frontend",
-    categoryLabel: "UI Library",
-    icon: <FaReact className="w-8 h-8 text-[#61DAFB]" />,
-    level: "Advanced",
-    brandColor: "border-[#61DAFB]/40 hover:border-[#61DAFB]",
-    glowColor: "rgba(97, 218, 251, 0.25)",
-  },
-  {
-    name: "Tailwind CSS",
-    category: "frontend",
-    categoryLabel: "Styling",
-    icon: <SiTailwindcss className="w-8 h-8 text-[#06B6D4]" />,
-    level: "Advanced",
-    brandColor: "border-[#06B6D4]/40 hover:border-[#06B6D4]",
-    glowColor: "rgba(6, 182, 212, 0.25)",
-  },
-  {
-    name: "C++",
-    category: "languages",
-    categoryLabel: "Core & DSA",
-    icon: <SiCplusplus className="w-8 h-8 text-[#00599C]" />,
-    level: "Data Structures",
-    brandColor: "border-[#00599C]/40 hover:border-[#00599C]",
-    glowColor: "rgba(0, 89, 156, 0.25)",
-  },
-  {
-    name: "Java",
-    category: "languages",
-    categoryLabel: "OOP & Backend",
-    icon: <FaJava className="w-8 h-8 text-[#E76F00]" />,
-    level: "OOP / Core",
-    brandColor: "border-[#E76F00]/40 hover:border-[#E76F00]",
-    glowColor: "rgba(231, 111, 0, 0.25)",
-  },
-  {
-    name: "Node.js",
-    category: "backend",
-    categoryLabel: "Runtime",
-    icon: <FaNodeJs className="w-8 h-8 text-[#5FA04E]" />,
-    level: "Proficient",
-    brandColor: "border-[#5FA04E]/40 hover:border-[#5FA04E]",
-    glowColor: "rgba(95, 160, 78, 0.25)",
-  },
-  {
-    name: "Express.js",
-    category: "backend",
-    categoryLabel: "Web Framework",
-    icon: <SiExpress className="w-8 h-8 text-slate-200" />,
-    level: "REST APIs",
-    brandColor: "border-slate-400/40 hover:border-slate-200",
-    glowColor: "rgba(203, 213, 225, 0.2)",
-  },
-  {
-    name: "PostgreSQL",
-    category: "database",
-    categoryLabel: "Relational DB",
-    icon: <SiPostgresql className="w-8 h-8 text-[#4169E1]" />,
-    level: "Proficient",
-    brandColor: "border-[#4169E1]/40 hover:border-[#4169E1]",
-    glowColor: "rgba(65, 105, 225, 0.25)",
-  },
-  {
-    name: "Prisma",
-    category: "database",
-    categoryLabel: "Type-Safe ORM",
-    icon: <SiPrisma className="w-8 h-8 text-[#5A67D8]" />,
-    level: "ORM / Migrations",
-    brandColor: "border-[#5A67D8]/40 hover:border-[#5A67D8]",
-    glowColor: "rgba(90, 103, 216, 0.25)",
-  },
-  {
-    name: "MongoDB",
-    category: "database",
-    categoryLabel: "NoSQL Database",
-    icon: <SiMongodb className="w-8 h-8 text-[#47A248]" />,
-    level: "Document Store",
-    brandColor: "border-[#47A248]/40 hover:border-[#47A248]",
-    glowColor: "rgba(71, 162, 72, 0.25)",
-  },
-  {
-    name: "Docker",
-    category: "devops",
-    categoryLabel: "Containers",
-    icon: <FaDocker className="w-8 h-8 text-[#2496ED]" />,
-    level: "DevOps & Deploy",
-    brandColor: "border-[#2496ED]/40 hover:border-[#2496ED]",
-    glowColor: "rgba(36, 150, 237, 0.25)",
-  },
-  {
-    name: "Linux",
-    category: "devops",
-    categoryLabel: "OS & Shell",
-    icon: <SiLinux className="w-8 h-8 text-[#FCC624]" />,
-    level: "CLI & Server",
-    brandColor: "border-[#FCC624]/40 hover:border-[#FCC624]",
-    glowColor: "rgba(252, 198, 36, 0.25)",
-  },
-  {
-    name: "Git",
-    category: "devops",
-    categoryLabel: "Version Control",
-    icon: <SiGit className="w-8 h-8 text-[#F05032]" />,
-    level: "Workflow & Collab",
-    brandColor: "border-[#F05032]/40 hover:border-[#F05032]",
-    glowColor: "rgba(240, 80, 50, 0.25)",
-  },
-  {
-    name: "GitHub",
-    category: "devops",
-    categoryLabel: "Actions & Repo",
-    icon: <FaGithub className="w-8 h-8 text-white" />,
-    level: "CI/CD & Hosting",
-    brandColor: "border-white/40 hover:border-white",
-    glowColor: "rgba(255, 255, 255, 0.2)",
-  },
-  {
-    name: "HTML5",
-    category: "frontend",
-    categoryLabel: "Semantic Web",
-    icon: <FaHtml5 className="w-8 h-8 text-[#E34F26]" />,
-    level: "Standards & SEO",
-    brandColor: "border-[#E34F26]/40 hover:border-[#E34F26]",
-    glowColor: "rgba(227, 79, 38, 0.2)",
-  },
-  {
-    name: "CSS3",
-    category: "frontend",
-    categoryLabel: "Modern Styling",
-    icon: <FaCss3Alt className="w-8 h-8 text-[#1572B6]" />,
-    level: "Responsive UI",
-    brandColor: "border-[#1572B6]/40 hover:border-[#1572B6]",
-    glowColor: "rgba(21, 114, 182, 0.2)",
-  },
-  {
-    name: "& More",
-    category: "languages",
-    categoryLabel: "Always Learning",
-    icon: <Sparkles className="w-8 h-8 text-cyan-400" />,
-    level: "Expanding Arsenal",
-    brandColor: "border-cyan-400/40 hover:border-cyan-400",
-    glowColor: "rgba(34, 211, 238, 0.25)",
-  },
+const SKILLS: SkillItem[] = [
+  { name: "TypeScript", category: "languages", role: "Language", icon: <SiTypescript className="w-5 h-5" /> },
+  { name: "JavaScript", category: "languages", role: "Language", icon: <SiJavascript className="w-5 h-5" /> },
+  { name: "Next.js", category: "frontend", role: "Framework", icon: <SiNextdotjs className="w-5 h-5" /> },
+  { name: "React", category: "frontend", role: "UI Library", icon: <FaReact className="w-5 h-5" /> },
+  { name: "Tailwind CSS", category: "frontend", role: "Styling", icon: <SiTailwindcss className="w-5 h-5" /> },
+  { name: "HTML5", category: "frontend", role: "Markup", icon: <FaHtml5 className="w-5 h-5" /> },
+  { name: "CSS3", category: "frontend", role: "Styling", icon: <FaCss3Alt className="w-5 h-5" /> },
+  { name: "Node.js", category: "backend", role: "Runtime", icon: <FaNodeJs className="w-5 h-5" /> },
+  { name: "Express", category: "backend", role: "API Framework", icon: <SiExpress className="w-5 h-5" /> },
+  { name: "PostgreSQL", category: "data", role: "Relational DB", icon: <SiPostgresql className="w-5 h-5" /> },
+  { name: "Prisma", category: "data", role: "ORM", icon: <SiPrisma className="w-5 h-5" /> },
+  { name: "Drizzle", category: "data", role: "ORM", icon: <SiDrizzle className="w-5 h-5" /> },
+  { name: "MongoDB", category: "data", role: "NoSQL DB", icon: <SiMongodb className="w-5 h-5" /> },
+  { name: "Docker", category: "devops", role: "Containers", icon: <FaDocker className="w-5 h-5" /> },
+  { name: "Linux", category: "devops", role: "Systems", icon: <SiLinux className="w-5 h-5" /> },
+  { name: "Git", category: "devops", role: "Version Control", icon: <SiGit className="w-5 h-5" /> },
+  { name: "GitHub", category: "devops", role: "CI/CD & Code", icon: <FaGithub className="w-5 h-5" /> },
+  { name: "Vercel", category: "devops", role: "Deployment", icon: <SiVercel className="w-5 h-5" /> },
+  { name: "Postman", category: "backend", role: "API Testing", icon: <SiPostman className="w-5 h-5" /> },
+  { name: "C++", category: "languages", role: "DSA & Core", icon: <SiCplusplus className="w-5 h-5" /> },
+  { name: "Java", category: "languages", role: "OOP & Core", icon: <FaJava className="w-5 h-5" /> },
 ];
 
-type CategoryFilter = "all" | "frontend" | "backend" | "database" | "devops" | "languages";
-
-const CATEGORIES: { id: CategoryFilter; label: string }[] = [
-  { id: "all", label: "All Skills" },
-  { id: "frontend", label: "Frontend & UI" },
-  { id: "backend", label: "Backend & APIs" },
-  { id: "database", label: "Databases & ORM" },
-  { id: "devops", label: "DevOps & Cloud" },
-  { id: "languages", label: "Languages & Core" },
+const CATEGORIES: { id: SkillCategory; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "frontend", label: "Frontend" },
+  { id: "backend", label: "Backend" },
+  { id: "data", label: "Data" },
+  { id: "devops", label: "DevOps" },
+  { id: "languages", label: "Languages" },
 ];
 
 export default function SkillsSection() {
-  const [activeTab, setActiveTab] = useState<CategoryFilter>("all");
+  const [activeTab, setActiveTab] = useState<SkillCategory>("all");
 
-  const filteredSkills = ALL_SKILLS.filter(
-    (skill) => activeTab === "all" || skill.category === activeTab
+  const filtered = SKILLS.filter(
+    (s) => activeTab === "all" || s.category === activeTab
   );
 
   return (
-    <section id="skills" className="py-24 px-4 relative z-10">
-      <div className="max-w-6xl mx-auto space-y-12">
-        
+    <section
+      id="skills"
+      className="py-24 px-4 border-t border-white/[0.06] relative"
+    >
+      <div className="max-w-5xl mx-auto space-y-10">
         {/* Section Header */}
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-mono text-cyan-300 uppercase tracking-widest">
-            <Wrench className="w-3.5 h-3.5" />
-            <span>Technical Arsenal</span>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-zinc-500">
+              03 / Toolkit
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-zinc-100">
+              Skills &amp; Stack
+            </h2>
+            <p className="text-sm sm:text-[15px] text-zinc-400 max-w-lg">
+              Languages, frameworks, databases, and infrastructure tools I reach for day-to-day.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            My <span className="shimmer-text">Skills</span>
-          </h2>
-          <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
-            Technologies and tools I use to build scalable products from concept to deployment.
-          </p>
+
+          {/* Filter Tabs */}
+          <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-full bg-white/[0.03] border border-white/[0.08] self-start md:self-auto">
+            {CATEGORIES.map((cat) => {
+              const isActive = activeTab === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveTab(cat.id)}
+                  className={`relative px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                    isActive
+                      ? "text-zinc-950"
+                      : "text-zinc-400 hover:text-zinc-100"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="skillTabPill"
+                      className="absolute inset-0 rounded-full bg-zinc-100"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative z-10">{cat.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 max-w-3xl mx-auto glass-panel rounded-2xl border border-white/10">
-          {CATEGORIES.map((cat) => {
-            const isActive = activeTab === cat.id;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setActiveTab(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all relative ${
-                  isActive
-                    ? "text-white shadow-lg"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeSkillTab"
-                    className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 rounded-xl -z-10 shadow-lg shadow-indigo-600/30"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
-                )}
-                <span>{cat.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Skills Grid */}
+        {/* Monochrome Grid */}
         <motion.div
           layout
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
         >
-          <AnimatePresence>
-            {filteredSkills.map((skill, index) => (
+          <AnimatePresence mode="popLayout">
+            {filtered.map((skill) => (
               <motion.div
                 key={skill.name}
                 layout
-                initial={{ opacity: 0, scale: 0.9 }}
+                initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.25, delay: index * 0.02 }}
-                whileHover={{ y: -5, scale: 1.02 }}
-                className={`glass-panel rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center justify-between border transition-all duration-300 relative group overflow-hidden ${skill.brandColor}`}
-                style={{
-                  boxShadow: `0 4px 20px -2px rgba(0, 0, 0, 0.5)`,
-                }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.2 }}
               >
-                {/* Glow on hover */}
-                <div
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-2xl -z-10"
-                  style={{
-                    background: `radial-gradient(circle at center, ${skill.glowColor} 0%, transparent 70%)`,
-                  }}
-                />
-
-                {/* Icon with subtle frame */}
-                <div className="w-14 h-14 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:bg-white/[0.08] transition-all duration-300 shadow-inner">
-                  {skill.icon}
-                </div>
-
-                {/* Skill Name */}
-                <div className="space-y-1 w-full">
-                  <h3 className="text-sm sm:text-base font-bold text-white tracking-tight group-hover:text-cyan-300 transition-colors">
-                    {skill.name}
-                  </h3>
-                  <p className="text-[11px] font-mono text-slate-400">
-                    {skill.categoryLabel}
-                  </p>
-                </div>
-
-                {/* Skill Level Badge */}
-                <div className="mt-3 pt-2.5 border-t border-white/5 w-full">
-                  <span className="inline-block text-[10px] font-mono uppercase tracking-wider text-slate-400 px-2 py-0.5 rounded-full bg-white/[0.03] border border-white/5">
-                    {skill.level}
-                  </span>
-                </div>
+                <SpotlightCard className="p-4 flex items-center gap-3 group h-full">
+                  <div className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.07] flex items-center justify-center text-zinc-400 group-hover:text-zinc-100 group-hover:border-white/[0.15] transition-colors flex-shrink-0">
+                    {skill.icon}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-zinc-200 group-hover:text-white truncate transition-colors">
+                      {skill.name}
+                    </div>
+                    <div className="text-[11px] font-mono text-zinc-500 truncate">
+                      {skill.role}
+                    </div>
+                  </div>
+                </SpotlightCard>
               </motion.div>
             ))}
           </AnimatePresence>
         </motion.div>
 
-        {/* Infinite Tech Marquee */}
-        <div className="pt-8 overflow-hidden relative">
-          <div className="absolute left-0 inset-y-0 w-20 bg-gradient-to-r from-[#08090e] to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 inset-y-0 w-20 bg-gradient-to-l from-[#08090e] to-transparent z-10 pointer-events-none" />
+        {/* Quiet Ticker */}
+        <div className="pt-4 overflow-hidden relative">
+          <div className="absolute left-0 inset-y-0 w-16 bg-gradient-to-r from-[#0a0a0b] to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 inset-y-0 w-16 bg-gradient-to-l from-[#0a0a0b] to-transparent z-10 pointer-events-none" />
 
-          <div className="flex gap-4 animate-marquee whitespace-nowrap">
-            {[...ALL_SKILLS, ...ALL_SKILLS].map((item, idx) => (
-              <div
-                key={idx}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-mono text-slate-300"
+          <div className="flex gap-8 animate-marquee whitespace-nowrap text-xs font-mono text-zinc-600">
+            {[...SKILLS, ...SKILLS].map((item, idx) => (
+              <span
+                key={`${item.name}-${idx}`}
+                className="inline-flex items-center gap-2"
               >
-                <span className="w-4 h-4 flex items-center justify-center">{item.icon}</span>
+                <span className="w-1 h-1 rounded-full bg-zinc-700" />
                 <span>{item.name}</span>
-              </div>
+              </span>
             ))}
           </div>
         </div>
-
       </div>
     </section>
   );
